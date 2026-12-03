@@ -8,6 +8,7 @@ export const TARGET_SCORE = 150;
 export const DROP_START_MS = 1600;
 export const DROP_END_MS = 900;
 export const BEST_KEY = 'letterfall-best';
+export const HINTS_PER_ROUND = 3;
 
 // Scrabble-style letter values: rare letters pay more.
 export const LETTER_VALUES = {

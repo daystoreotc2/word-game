@@ -3,9 +3,9 @@
 // render.js paints this state; input.js drives it; shots.js plays it by autopilot.
 import {
   COLUMNS, ROWS, MIN_WORD, ROUND_SECONDS, TARGET_SCORE,
-  DROP_START_MS, DROP_END_MS, LETTER_BAG, LETTER_VALUES,
+  DROP_START_MS, DROP_END_MS, LETTER_BAG, LETTER_VALUES, HINTS_PER_ROUND,
 } from './config.js';
-import { WORD_SET } from './words.js';
+import { WORDS, WORD_SET } from './words.js';
 
 /** A fresh game: an empty well, a full clock, and a target to chase. */
 export function createGame(rng) {
@@ -28,6 +28,8 @@ export function createGame(rng) {
     lastWord: '',
     lastPoints: 0,
     dropped: 0,
+    hintsLeft: HINTS_PER_ROUND,
+    hint: null, // { word, columns } while a hint is on screen, else null
   };
 }
 
@@ -65,22 +67,93 @@ export function pickLetter(game, column) {
   if (pile.length === 0) return false;
   if (game.tray.some((pick) => pick.column === column)) return false;
   game.tray.push({ column, letter: pile[pile.length - 1] });
+  game.hint = null; // a pick means the player is following (or ignoring) the hint
   return true;
 }
 
 /** Take the most recent pick back out of the tray. */
 export function unpickLast(game) {
   game.tray.pop();
+  game.hint = null;
 }
 
 /** Empty the tray without scoring, keeping the letters where they are. */
 export function clearTray(game) {
   game.tray = [];
+  game.hint = null;
 }
 
 /** The word the tray spells right now. */
 export function trayWord(game) {
   return game.tray.map((pick) => pick.letter).join('');
+}
+
+/**
+ * Live preview of the tray: is it a real word yet, and what would it score
+ * if checked right now? Pure read — it never changes the game.
+ */
+export function previewWord(game) {
+  const word = trayWord(game);
+  if (word.length < MIN_WORD) return { word, kind: 'short', points: null };
+  if (!WORD_SET.has(word)) return { word, kind: 'invalid', points: null };
+  return { word, kind: 'valid', points: scoreWord(word, game.streak) };
+}
+
+/**
+ * The best word the glowing top letters can spell right now, longest first,
+ * with the columns to pick (in word order). Null when no word is possible.
+ * Shared by the hint button and the screenshot autopilot, so both agree.
+ */
+export function bestWordFromTops(game) {
+  const tops = topLetters(game);
+  const available = tops.filter((letter) => letter !== null);
+  if (available.length < MIN_WORD) return null;
+  let best = null;
+  for (const word of WORDS) {
+    if (word.length < MIN_WORD || word.length > available.length) continue;
+    const pool = [...available];
+    let ok = true;
+    for (const letter of word) {
+      const at = pool.indexOf(letter);
+      if (at === -1) { ok = false; break; }
+      pool.splice(at, 1);
+    }
+    if (ok && (best === null || word.length > best.length)) best = word;
+  }
+  if (best === null) return null;
+  const columns = [];
+  const used = new Set();
+  for (const letter of best) {
+    for (let c = 0; c < tops.length; c += 1) {
+      if (!used.has(c) && tops[c] === letter) { used.add(c); columns.push(c); break; }
+    }
+  }
+  return { word: best, columns };
+}
+
+/**
+ * Spend one hint: outline a word the glowing tops can spell. Costs nothing
+ * when no word is possible or no hints are left — the player is never charged
+ * for a hint that does not help.
+ */
+export function useHint(game) {
+  if (game.over) return { ok: false, reason: 'over' };
+  if (game.hintsLeft <= 0) {
+    game.message = 'No hints left this round — the glowing tops are all you have.';
+    game.messageKind = 'bad';
+    return { ok: false, reason: 'none' };
+  }
+  const found = bestWordFromTops(game);
+  if (found === null) {
+    game.message = 'No word in the glowing tops right now — wait for more letters to fall.';
+    game.messageKind = 'info';
+    return { ok: false, reason: 'noword' };
+  }
+  game.hintsLeft -= 1;
+  game.hint = found;
+  game.message = `Hint: try “${found.word}” — its glowing tiles are outlined. ${game.hintsLeft} hint${game.hintsLeft === 1 ? '' : 's'} left.`;
+  game.messageKind = 'info';
+  return { ok: true, ...found, hintsLeft: game.hintsLeft };
 }
 
 /** Score a word: letter values, a length bonus, and a streak bonus. */
@@ -97,6 +170,7 @@ export function scoreWord(word, streak) {
  */
 export function submitWord(game) {
   if (game.over) return { ok: false, reason: 'over' };
+  game.hint = null;
   const word = trayWord(game);
   if (word.length < MIN_WORD) {
     game.message = `“${word || '—'}” is too short — words need at least ${MIN_WORD} letters.`;

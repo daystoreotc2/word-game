@@ -3,47 +3,16 @@
 // autopilot that spells the best word the glowing top letters allow, so every
 // frame is what a short game really looks like — and the same seed always
 // gives the same frame.
-import { WORDS } from './words.js';
-import { createGame, dropLetter, pickLetter, submitWord, tick, topLetters } from './state.js';
+import { createGame, dropLetter, pickLetter, submitWord, tick, bestWordFromTops } from './state.js';
 import { createRandom } from './random.js';
 
 const STEP_MS = 100;
 
-/** The best word the glowing top letters can spell right now, longest first. */
-function bestWordFromTops(game) {
-  const tops = topLetters(game);
-  const available = tops.filter((letter) => letter !== null);
-  if (available.length < 3) return null;
-  let best = null;
-  for (const word of WORDS) {
-    if (word.length < 3 || word.length > available.length) continue;
-    const pool = [...available];
-    let ok = true;
-    for (const letter of word) {
-      const at = pool.indexOf(letter);
-      if (at === -1) { ok = false; break; }
-      pool.splice(at, 1);
-    }
-    if (ok && (best === null || word.length > best.length)) best = word;
-  }
-  return best;
-}
-
 /** Play one autopilot move: pick the best word's tiles (in word order) and check it. */
 function autopilotMove(game) {
-  const word = bestWordFromTops(game);
-  if (word === null) return;
-  const tops = topLetters(game);
-  const used = new Set();
-  for (const letter of word) {
-    for (let c = 0; c < tops.length; c += 1) {
-      if (!used.has(c) && tops[c] === letter) {
-        used.add(c);
-        pickLetter(game, c);
-        break;
-      }
-    }
-  }
+  const found = bestWordFromTops(game);
+  if (found === null) return;
+  for (const column of found.columns) pickLetter(game, column);
   submitWord(game);
 }
 

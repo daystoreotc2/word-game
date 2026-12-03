@@ -7,10 +7,10 @@
 // window.__shotReady for a screenshot.
 import { BEST_KEY } from './config.js';
 import { createRandom } from './random.js';
-import { createGame, clearTray, pickLetter, submitWord, tick, unpickLast } from './state.js';
+import { createGame, clearTray, pickLetter, submitWord, tick, unpickLast, useHint } from './state.js';
 import { createRenderer } from './render.js';
 import {
-  ACTION_CHECK, ACTION_CLEAR, ACTION_HELP, ACTION_PAUSE, ACTION_START, ACTION_UNPICK, createInput,
+  ACTION_CHECK, ACTION_CLEAR, ACTION_HELP, ACTION_HINT, ACTION_PAUSE, ACTION_START, ACTION_UNPICK, createInput,
 } from './input.js';
 import { stageShot } from './shots.js';
 
@@ -84,7 +84,10 @@ function runGame() {
       if (result.ok) announce(`“${result.word}” scores ${result.points}. Score ${game.score}.`);
       else announce(game.message);
     } else if (actions & ACTION_CLEAR && screen === 'play') clearTray(game);
-    else if (actions & ACTION_UNPICK && screen === 'play') unpickLast(game);
+    else if (actions & ACTION_HINT && screen === 'play' && !helpOpen) {
+      const result = useHint(game);
+      announce(result.ok ? `Hint: try ${result.word}.` : game.message);
+    } else if (actions & ACTION_UNPICK && screen === 'play') unpickLast(game);
     else if (actions & ACTION_HELP) {
       helpOpen = !helpOpen;
       document.getElementById('helpScreen').classList.toggle('hidden', !helpOpen);

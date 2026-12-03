@@ -8,6 +8,7 @@ export const ACTION_CLEAR = 4;
 export const ACTION_UNPICK = 8;
 export const ACTION_PAUSE = 16;
 export const ACTION_HELP = 32;
+export const ACTION_HINT = 64;
 
 /** Wire the page's buttons and keys. `onTile(column)` fires for a tile click.
  * `getGame` returns the current game, since a restart replaces the game object. */
@@ -19,6 +20,7 @@ export function createInput(getGame, onTile) {
     if (tile) onTile(Number(tile.dataset.column));
   });
   document.getElementById('checkBtn').addEventListener('click', () => queue(ACTION_CHECK));
+  document.getElementById('hintBtn').addEventListener('click', () => queue(ACTION_HINT));
   document.getElementById('clearBtn').addEventListener('click', () => queue(ACTION_CLEAR));
   document.getElementById('startBtn').addEventListener('click', () => queue(ACTION_START));
   document.getElementById('againBtn').addEventListener('click', () => queue(ACTION_START));
