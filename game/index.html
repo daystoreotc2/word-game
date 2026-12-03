@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterfall — the word well</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header class="topbar">
+    <div>
+      <h1>LETTERFALL</h1>
+      <p class="tagline">Letters rain into the well. Only the top letter of each column is free — spell words to clear them before the well overflows.</p>
+    </div>
+    <button id="helpBtn" class="btn small" type="button" aria-label="How to play">? How to play</button>
+  </header>
+
+  <section class="hud" aria-label="Score and time">
+    <div class="hud-box"><span class="hud-label">SCORE</span><span id="score" class="hud-value">0</span><span class="hud-sub">target 150</span></div>
+    <div class="hud-box"><span class="hud-label">TIME</span><span id="time" class="hud-value">2:30</span><span class="hud-sub">left</span></div>
+    <div class="hud-box"><span class="hud-label">STREAK</span><span id="streak" class="hud-value">×0</span><span class="hud-sub" id="wordsSub">0 words</span></div>
+    <div class="hud-box progress-box"><span class="hud-label">TO TARGET</span><div class="progress"><div id="progressFill" class="progress-fill"></div></div><span class="hud-sub" id="progressSub">150 to go</span></div>
+  </section>
+
+  <section id="well" class="well" aria-label="Letter well"></section>
+
+  <section class="tray-row" aria-label="Your word">
+    <div id="tray" class="tray"><span class="tray-empty">Click glowing top letters to build a word…</span></div>
+    <button id="checkBtn" class="btn primary" type="button">✓ Check word</button>
+    <button id="clearBtn" class="btn" type="button">Clear</button>
+  </section>
+
+  <p id="message" class="message" role="status" aria-live="polite">Pick the glowing top letters to build a word.</p>
+  <p class="controls">Click a glowing tile or type its letter · <b>Enter</b> checks the word · <b>Backspace</b> undoes a pick · <b>P</b> pauses</p>
+
+  <div id="startScreen" class="overlay">
+    <div class="panel">
+      <h2>LETTERFALL</h2>
+      <p class="panel-sub">The word well — a race against falling letters.</p>
+      <h3>How to play</h3>
+      <ol class="rules">
+        <li><b>Letters rain</b> into 7 columns. A column that fills to the top ends the game.</li>
+        <li><b>Only the top letter</b> of each column glows — that is the only letter you can take from that column. Clear a word and the buried letters underneath drop into play.</li>
+        <li><b>Click glowing tiles</b> (or type their letters) to build a word of 3+ letters, then press <b>Check word</b> or <b>Enter</b>.</li>
+        <li><b>Real words score:</b> letter values + 5 per extra letter + a streak bonus for words in a row. Rare letters (Q, Z, J, X) pay most.</li>
+        <li><b>Win</b> by reaching <b>150 points</b> before the 2:30 timer ends. Lose if the well overflows or time runs out short of 150.</li>
+      </ol>
+      <p class="twist">The twist: you never pick buried letters. Every word you make <i>unlocks</i> the letters beneath it — so the best word is often the one that frees the letter you need next.</p>
+      <button id="startBtn" class="btn primary big" type="button">▶ Start playing</button>
+      <p class="best">Best score: <span id="bestStart">0</span></p>
+    </div>
+  </div>
+
+  <div id="endScreen" class="overlay hidden">
+    <div class="panel">
+      <h2 id="endTitle">You win!</h2>
+      <p id="endReason" class="panel-sub"></p>
+      <div class="end-stats">
+        <div><span class="hud-label">SCORE</span><strong id="endScore">0</strong></div>
+        <div><span class="hud-label">WORDS</span><strong id="endWords">0</strong></div>
+        <div><span class="hud-label">BEST STREAK</span><strong id="endStreak">0</strong></div>
+        <div><span class="hud-label">BEST SCORE</span><strong id="endBest">0</strong></div>
+      </div>
+      <p id="endWord" class="twist"></p>
+      <button id="againBtn" class="btn primary big" type="button">↻ Play again</button>
+    </div>
+  </div>
+
+  <div id="helpScreen" class="overlay hidden">
+    <div class="panel">
+      <h2>How to play</h2>
+      <ol class="rules">
+        <li>Letters rain into 7 columns. A full column ends the game.</li>
+        <li>Only the <b>glowing top letter</b> of each column can be picked. Clearing a word drops the buried letters into play.</li>
+        <li>Click glowing tiles or type their letters, then <b>Check word</b> (Enter). Words need 3+ letters and must be in the word list.</li>
+        <li>Score = letter values + 5 per extra letter + streak bonus. Reach <b>150 points</b> in 2:30 to win.</li>
+      </ol>
+      <button id="closeHelpBtn" class="btn primary big" type="button">Back to the game</button>
+    </div>
+  </div>
+
+  <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
