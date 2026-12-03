@@ -19,7 +19,7 @@
   <section class="hud" aria-label="Score and time">
     <div class="hud-box"><span class="hud-label">SCORE</span><span id="score" class="hud-value">0</span><span class="hud-sub">target 150</span></div>
     <div class="hud-box"><span class="hud-label">TIME</span><span id="time" class="hud-value">2:30</span><span class="hud-sub">left</span></div>
-    <div class="hud-box"><span class="hud-label">STREAK</span><span id="streak" class="hud-value">×0</span><span class="hud-sub" id="wordsSub">0 words</span></div>
+    <div class="hud-box" id="streakBox"><span class="hud-label">STREAK</span><span id="streak" class="hud-value">×0</span><span class="hud-sub" id="wordsSub">0 words</span><div class="meter"><div id="streakFill" class="meter-fill"></div></div><span class="hud-sub" id="streakLabel">—</span></div>
     <div class="hud-box progress-box"><span class="hud-label">TO TARGET</span><div class="progress"><div id="progressFill" class="progress-fill"></div></div><span class="hud-sub" id="progressSub">150 to go</span></div>
   </section>
 
@@ -28,11 +28,15 @@
   <section class="tray-row" aria-label="Your word">
     <div id="tray" class="tray"><span class="tray-empty">Click glowing top letters to build a word…</span></div>
     <button id="checkBtn" class="btn primary" type="button">✓ Check word</button>
+    <button id="hintBtn" class="btn" type="button" aria-label="Show a hint word">💡 Hint (3)</button>
     <button id="clearBtn" class="btn" type="button">Clear</button>
   </section>
 
+  <p id="preview" class="preview">Pick glowing letters — your word and its points preview here.</p>
+  <p id="celebrate" class="celebrate" aria-hidden="true"></p>
+
   <p id="message" class="message" role="status" aria-live="polite">Pick the glowing top letters to build a word.</p>
-  <p class="controls">Click a glowing tile or type its letter · <b>Enter</b> checks the word · <b>Backspace</b> undoes a pick · <b>P</b> pauses</p>
+  <p class="controls">Click a glowing tile or type its letter · <b>Enter</b> checks the word · <b>Backspace</b> undoes a pick · <b>P</b> pauses · <b>💡 Hint</b> outlines a word (3 per round)</p>
 
   <div id="startScreen" class="overlay">
     <div class="panel">
@@ -43,10 +47,10 @@
         <li><b>Letters rain</b> into 7 columns. A column that fills to the top ends the game.</li>
         <li><b>Only the top letter</b> of each column glows — that is the only letter you can take from that column. Clear a word and the buried letters underneath drop into play.</li>
         <li><b>Click glowing tiles</b> (or type their letters) to build a word of 3+ letters, then press <b>Check word</b> or <b>Enter</b>.</li>
-        <li><b>Real words score:</b> letter values + 5 per extra letter + a streak bonus for words in a row. Rare letters (Q, Z, J, X) pay most.</li>
+        <li><b>Real words score:</b> letter values + 5 per extra letter + a streak bonus for words in a row. Rare letters (Q, Z, J, X) pay most. Your word previews live under the tray — ✓ means it scores, ✗ means it is not in the list yet.</li>
         <li><b>Win</b> by reaching <b>150 points</b> before the 2:30 timer ends. Lose if the well overflows or time runs out short of 150.</li>
       </ol>
-      <p class="twist">The twist: you never pick buried letters. Every word you make <i>unlocks</i> the letters beneath it — so the best word is often the one that frees the letter you need next.</p>
+      <p class="twist">The twist: you never pick buried letters. Every word you make <i>unlocks</i> the letters beneath it — so the best word is often the one that frees the letter you need next. Stuck? The <b>💡 Hint</b> button (3 per round) outlines a word the glowing tops can spell, and a streak of 3+ words sets the combo meter <b>ON FIRE</b>.</p>
       <button id="startBtn" class="btn primary big" type="button">▶ Start playing</button>
       <p class="best">Best score: <span id="bestStart">0</span></p>
     </div>
@@ -73,8 +77,8 @@
       <ol class="rules">
         <li>Letters rain into 7 columns. A full column ends the game.</li>
         <li>Only the <b>glowing top letter</b> of each column can be picked. Clearing a word drops the buried letters into play.</li>
-        <li>Click glowing tiles or type their letters, then <b>Check word</b> (Enter). Words need 3+ letters and must be in the word list.</li>
-        <li>Score = letter values + 5 per extra letter + streak bonus. Reach <b>150 points</b> in 2:30 to win.</li>
+        <li>Click glowing tiles or type their letters, then <b>Check word</b> (Enter). Words need 3+ letters and must be in the word list — the preview under the tray tells you live whether yours counts and what it scores.</li>
+        <li>Score = letter values + 5 per extra letter + streak bonus. Reach <b>150 points</b> in 2:30 to win. Stuck? <b>💡 Hint</b> (3 per round) outlines a word; 3+ words in a row sets the combo meter ON FIRE.</li>
       </ol>
       <button id="closeHelpBtn" class="btn primary big" type="button">Back to the game</button>
     </div>

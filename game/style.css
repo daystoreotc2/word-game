@@ -55,6 +55,30 @@ h1 { margin: 0; font-size: 44px; letter-spacing: 4px; color: #1d4d44; }
 .btn.primary:hover { background: #f2b355; }
 .btn.small { padding: 8px 12px; white-space: nowrap; }
 .btn.big { font-size: 18px; padding: 12px 26px; margin-top: 8px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:disabled:hover { background: #fffdf6; }
+/* v2: live word preview under the tray. */
+.preview { font-family: Arial, sans-serif; font-size: 15px; color: #7a8a84; min-height: 22px; margin: 8px 2px 0; }
+.preview.valid { color: #1d6b4a; font-weight: bold; }
+.preview.invalid { color: #a33b2e; font-weight: bold; }
+.preview.short { color: #8a7a4d; }
+/* v2: celebration banner — pops once per word found. */
+.celebrate { font-size: 20px; font-weight: bold; color: #1d6b4a; min-height: 26px; margin: 2px; }
+.celebrate.pop { animation: pop .45s ease; }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+/* v2: streak combo meter + fire tiers. */
+.meter { height: 8px; background: #e6ddc2; border-radius: 4px; margin: 6px 0 4px; overflow: hidden; }
+.meter-fill { height: 100%; width: 0%; background: #e8a13a; transition: width .3s; }
+.hud-box.hot { border-color: #e8a13a; }
+.hud-box.hot .meter-fill { background: #d96a1e; }
+.hud-box.fever { border-color: #d96a1e; box-shadow: 0 0 0 2px #d96a1e44; }
+.hud-box.fever .meter-fill { background: #c22e1f; }
+#streakLabel { font-weight: bold; color: #8a7a4d; }
+.hud-box.hot #streakLabel { color: #d96a1e; }
+.hud-box.fever #streakLabel { color: #c22e1f; }
+/* v2: hinted tiles pulse gold so the hinted word is unmissable. */
+.tile.hint { border-color: #d96a1e; background: #ffe9b8; animation: hintpulse .6s infinite alternate; }
+@keyframes hintpulse { from { box-shadow: 0 0 0 2px #d96a1e33; } to { box-shadow: 0 0 0 5px #d96a1e66; } }
 .message { font-size: 18px; min-height: 26px; margin: 10px 2px 4px; }
 .message.good { color: #1d6b4a; font-weight: bold; }
 .message.bad { color: #a33b2e; font-weight: bold; }
